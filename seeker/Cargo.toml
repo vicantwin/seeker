@@ -4,5 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.104"
 loki-file-access = "0.1.1"
 ply-engine = { version = "1.1", features = ["built-in-shaders", "text-styling", "storage"] }

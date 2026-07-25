@@ -8,6 +8,7 @@ pub enum Letter {
 
 impl std::fmt::Display for Letter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {}
         // playing with chars
         write!(f, "{}", (*self as u8 + 65) as char)
     }
