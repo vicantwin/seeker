@@ -1,8 +1,10 @@
 use crate::root::root;
+use crate::state::AppState;
 use ply_engine::prelude::*;
 
 mod file_picker;
 mod root;
+mod state;
 mod theme;
 
 fn window_conf() -> macroquad::conf::Conf {
@@ -28,7 +30,7 @@ fn window_conf() -> macroquad::conf::Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     static DEFAULT_FONT: FontAsset = FontAsset::Path("seeker/assets/fonts/lexend.ttf");
-    let mut ply = Ply::<()>::new(&DEFAULT_FONT).await;
+    let mut ply = Ply::<AppState>::new(&DEFAULT_FONT).await;
 
     loop {
         clear_background(theme::base().into());
@@ -39,7 +41,6 @@ async fn main() {
         }
 
         let mut ui = ply.begin();
-
         root(&mut ui);
         ui.show(|_| {}).await;
 

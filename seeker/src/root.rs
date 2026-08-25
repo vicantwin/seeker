@@ -1,17 +1,22 @@
-use crate::file_picker::file_picker;
+use crate::state::AppState;
 use crate::theme;
+use crate::{file_picker::file_picker, state::with_state};
 
 use ply_engine::{ElementBuilder, engine::PointerData, layout, prelude::*};
 
-pub fn element<'ui, 'b>(
-    ui: &'b mut Ui<'ui, ()>,
+pub(crate) fn element<'ui, 'b>(
+    ui: &'b mut Ui<'ui, AppState>,
     width: layout::Sizing,
     height: layout::Sizing,
-) -> ElementBuilder<'b> {
+) -> ElementBuilder<'b, AppState> {
     ui.element().width(width).height(height)
 }
 
-pub fn button(ui: &mut Ui, label: &str, on_release: impl FnMut(Id, PointerData) + 'static) {
+pub(crate) fn button(
+    ui: &mut Ui<'_, AppState>,
+    label: &str,
+    on_release: impl FnMut(Id, PointerData) + 'static,
+) {
     element(ui, fit!(), fixed!(40.0))
         .corner_radius(6.0)
         .on_release(on_release)
@@ -36,7 +41,7 @@ pub fn button(ui: &mut Ui, label: &str, on_release: impl FnMut(Id, PointerData) 
         });
 }
 
-fn header(ui: &mut Ui<()>) {
+fn header(ui: &mut Ui<AppState>) {
     element(ui, grow!(), percent!(0.08))
         .background_color(theme::surface())
         .layout(|l| {
@@ -55,22 +60,42 @@ fn header(ui: &mut Ui<()>) {
         });
 }
 
-fn inspector(ui: &mut Ui<()>) {
+fn inspector(ui: &mut Ui<AppState>) {
     element(ui, percent!(0.6), grow!())
         .layout(|l| l.direction(TopToBottom).gap(18))
         .children(|ui| {
             element(ui, grow!(), percent!(0.08))
-                .layout(|l| {
-                    l.direction(LeftToRight)
-                        .gap(4)
-                        .padding(16)
-                        .align(Left, CenterY)
-                })
+                .layout(|l| l.direction(LeftToRight).gap(8).align(Left, CenterY))
                 .corner_radius(12.0)
                 .background_color(theme::overlay())
                 .children(|ui| {
-                    ui.text("Select a file: ", |t| t.font_size(18).color(theme::text()));
-                    file_picker(ui);
+                    element(ui, fit!(), grow!())
+                        .layout(|l| {
+                            l.direction(LeftToRight)
+                                .gap(4)
+                                .padding((16, 0, 16, 16))
+                                .align(Left, CenterY)
+                        })
+                        .children(|ui| {
+                            ui.text("Select a file: ", |t| t.font_size(18).color(theme::text()));
+                            file_picker(ui);
+                        });
+                    element(ui, grow!(), grow!())
+                        .layout(|l| l.align(CenterX, CenterY))
+                        .children(|ui| {
+                            with_state(|state| {
+                                if let Some(ref file) = state.current_file {
+                                    match file.deserialize() {
+                                        Ok(token) => {
+                                            ui.text(token.display_name(), |t| {
+                                                t.font_size(20).color(theme::gold())
+                                            });
+                                        }
+                                        Err(err) => eprintln!("{err}"),
+                                    }
+                                }
+                            })
+                        });
                 });
 
             element(ui, grow!(), grow!())
@@ -80,14 +105,14 @@ fn inspector(ui: &mut Ui<()>) {
         });
 }
 
-fn sidebar(ui: &mut Ui<()>) {
+fn sidebar(ui: &mut Ui<AppState>) {
     element(ui, grow!(), grow!())
         .corner_radius(12.0)
         .background_color(theme::muted())
         .empty();
 }
 
-fn body(ui: &mut Ui<()>) {
+fn body(ui: &mut Ui<AppState>) {
     element(ui, grow!(), grow!())
         .layout(|l| l.direction(LeftToRight).padding(30).gap(36))
         .children(|ui| {
@@ -96,7 +121,7 @@ fn body(ui: &mut Ui<()>) {
         });
 }
 
-pub fn root(ui: &mut Ui<()>) {
+pub fn root(ui: &mut Ui<AppState>) {
     element(ui, grow!(), grow!())
         .layout(|l| l.direction(TopToBottom))
         .children(|ui| {
