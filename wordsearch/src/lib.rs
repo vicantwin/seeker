@@ -1,3 +1,5 @@
+use std::path::Path;
+
 #[rustfmt::skip]
 #[derive(Copy, Clone, Debug, PartialEq, PartialOrd)]
 pub enum Letter {
@@ -8,9 +10,15 @@ pub enum Letter {
 
 impl std::fmt::Display for Letter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match *self {}
-        // playing with chars
-        write!(f, "{}", (*self as u8 + 65) as char)
+        write!(
+            f,
+            "{}",
+            // playing with chars
+            match *self {
+                Self::Unknown => 63, // ? char
+                _ => *self as u8 + 65,
+            } as char
+        )
     }
 }
 
@@ -29,7 +37,7 @@ impl From<char> for Letter {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Wordsearch {
     pub width: usize,
     pub height: usize,
@@ -67,6 +75,11 @@ impl Wordsearch {
             letters,
             letter_index: None,
         }
+    }
+
+    pub fn from_path(path: &Path) -> std::io::Result<Self> {
+        let text = std::fs::read_to_string(path)?;
+        Ok(Self::new(text))
     }
 
     pub fn gen_letter_index(&mut self) {
@@ -135,9 +148,7 @@ impl Wordsearch {
         let start_letter = word_letters[0];
         let length = word_letters.len();
 
-        if self.letter_index.is_none() {
-            return None;
-        }
+        self.letter_index.as_ref()?;
 
         let appears_in = &self.letter_index.as_ref().unwrap()[start_letter as usize];
 
@@ -167,7 +178,7 @@ impl Wordsearch {
             }
         }
 
-        return None;
+        None
     }
 }
 
