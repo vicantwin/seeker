@@ -93,20 +93,21 @@ fn inspector(ui: &mut Ui<AppState>) {
                             });
                             file_picker(ui);
                         });
+
                     element(ui, grow!(), grow!())
                         .layout(|l| l.align(CenterX, CenterY))
                         .children(|ui| {
                             with_state(|state| {
-                                if let Some(ref file) = state.current_file {
-                                    match file.deserialize() {
-                                        Ok(token) => {
-                                            ui.text(token.display_name(), |t| {
-                                                t.font_size(theme::fs(16, 26)).color(theme::gold())
-                                            });
-                                        }
-                                        Err(err) => eprintln!("{err}"),
-                                    }
-                                }
+                                ui.text(
+                                    if let Some(ref file) = state.current_file
+                                        && let Some(name) = file.file_name()
+                                    {
+                                        name
+                                    } else {
+                                        "no file"
+                                    },
+                                    |t| t.font_size(theme::fs(16, 26)).color(theme::gold()),
+                                );
                             })
                         });
                 });
@@ -114,7 +115,13 @@ fn inspector(ui: &mut Ui<AppState>) {
             element(ui, grow!(), grow!())
                 .corner_radius(12.0)
                 .background_color(theme::overlay())
-                .empty();
+                .children(|ui| {
+                    with_state(|state| {
+                        ui.text(&format!("{:#?}", state.current_file), |t| {
+                            t.font_size(theme::fs(12, 22)).color(theme::text())
+                        });
+                    })
+                });
         });
 }
 

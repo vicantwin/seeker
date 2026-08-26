@@ -1,8 +1,8 @@
-use loki_file_access::{FilePicker, PickOptions, PickerError};
 use ply_engine::prelude::*;
+use robius_file_picker::FileDialog;
 
 use crate::root::{button, element};
-use crate::state::{AppState, SerializedToken, with_state_mut};
+use crate::state::{AppState, with_state_mut};
 use crate::theme;
 
 pub fn file_picker(ui: &mut Ui<AppState>) {
@@ -14,24 +14,19 @@ pub fn file_picker(ui: &mut Ui<AppState>) {
         })
         .children(|ui| {
             button(ui, "Insert file", |_, _| {
-                jobs::spawn(
-                    "open_file",
-                    || async move {
-                        let picker = FilePicker::new();
-                        picker.pick_file_to_open(PickOptions::default()).await
-                    },
-                    |result: Result<Option<_>, PickerError>| match result {
-                        Ok(Some(token)) => {
-                            println!("{}", token.display_name());
+                let dialog = FileDialog::new();
+                let _ = dialog
+                    .add_filter("Wordsearch", &["txt"])
+                    .pick_file(|res| match res {
+                        Ok(Some(file)) => {
+                            println!("{file:?}");
                             with_state_mut(|state| {
-                                state.current_file = Some(SerializedToken::new(token.serialize()));
+                                state.current_file = Some(file);
                             });
                         }
-                        Ok(None) => {}
+                        Ok(None) => eprintln!("cancelled"),
                         Err(err) => eprintln!("{err}"),
-                    },
-                )
-                .expect("job should be spawned");
+                    });
             });
         });
 }

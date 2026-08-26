@@ -1,33 +1,40 @@
-use std::cell::RefCell;
+use std::sync::Mutex;
 
-#[derive(Clone, Debug, Default)]
-pub struct SerializedToken(String);
+use robius_file_picker::PickedFile;
 
-impl SerializedToken {
-    pub fn new(s: String) -> Self {
-        Self(s)
-    }
+#[derive(Clone, Debug)]
+pub enum WordsearchFile {
+    Path(std::path::PathBuf),
+    Uri(String),
+}
 
-    pub fn deserialize(
-        &self,
-    ) -> Result<loki_file_access::FileAccessToken, loki_file_access::TokenParseError> {
-        loki_file_access::FileAccessToken::deserialize(&self.0)
+impl TryFrom<PickedFile> for WordsearchFile {
+    type Error = &'static str;
+
+    fn try_from(file: PickedFile) -> Result<Self, Self::Error> {
+        if let Some(path) = file.path() {
+            Ok(Self::Path(path.into()))
+        } else if let Some(uri) = file.uri() {
+            Ok(Self::Uri(uri.into()))
+        } else {
+            Err("PickedFile did not contain a path or Uri")
+        }
     }
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct AppState {
-    pub current_file: Option<SerializedToken>,
+    pub current_file: Option<PickedFile>,
 }
 
-thread_local! {
-    static STATE: RefCell<AppState> = RefCell::new(AppState::default());
-}
+static STATE: Mutex<AppState> = Mutex::new(AppState { current_file: None });
 
 pub fn with_state<R>(f: impl FnOnce(&AppState) -> R) -> R {
-    STATE.with(|s| f(&s.borrow()))
+    let state = STATE.lock().unwrap();
+    f(&state)
 }
 
 pub fn with_state_mut<R>(f: impl FnOnce(&mut AppState) -> R) -> R {
-    STATE.with(|s| f(&mut s.borrow_mut()))
+    let mut state = STATE.lock().unwrap();
+    f(&mut state)
 }
