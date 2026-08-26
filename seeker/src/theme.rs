@@ -1,4 +1,19 @@
-use ply_engine::Color;
+use ply_engine::prelude::*;
+
+const MIN_WIDTH: f32 = 600.0;
+const MAX_WIDTH: f32 = 1400.0;
+
+fn scale() -> f32 {
+    ((screen_width() - MIN_WIDTH) / (MAX_WIDTH - MIN_WIDTH)).clamp(0.0, 1.0)
+}
+
+pub fn fs(min: u16, max: u16) -> u16 {
+    (min as f32 + scale() * (max as f32 - min as f32)) as u16
+}
+
+pub fn px(min: f32, max: f32) -> f32 {
+    min + scale() * (max - min)
+}
 
 pub fn base() -> Color {
     Color::rgb(25.0, 23.0, 36.0)
