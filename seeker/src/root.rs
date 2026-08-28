@@ -1,5 +1,6 @@
 use crate::state::AppState;
 use crate::theme;
+use crate::wordsearch::wordsearch;
 use crate::{file_picker::file_picker, state::with_state};
 
 use ply_engine::{ElementBuilder, engine::PointerData, layout, prelude::*};
@@ -112,16 +113,7 @@ fn inspector(ui: &mut Ui<AppState>) {
                         });
                 });
 
-            element(ui, grow!(), grow!())
-                .corner_radius(12.0)
-                .background_color(theme::overlay())
-                .children(|ui| {
-                    with_state(|state| {
-                        ui.text(&format!("{:#?}", state.current_file), |t| {
-                            t.font_size(theme::fs(12, 22)).color(theme::text())
-                        });
-                    })
-                });
+            wordsearch(ui);
         });
 }
 

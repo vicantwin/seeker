@@ -1,6 +1,7 @@
 use std::sync::Mutex;
 
 use robius_file_picker::PickedFile;
+use wordsearch::Wordsearch;
 
 #[derive(Clone, Debug)]
 pub enum WordsearchFile {
@@ -25,9 +26,13 @@ impl TryFrom<PickedFile> for WordsearchFile {
 #[derive(Clone, Debug, Default)]
 pub struct AppState {
     pub current_file: Option<PickedFile>,
+    pub wordsearch: Option<Wordsearch>,
 }
 
-static STATE: Mutex<AppState> = Mutex::new(AppState { current_file: None });
+static STATE: Mutex<AppState> = Mutex::new(AppState {
+    current_file: None,
+    wordsearch: None,
+});
 
 pub fn with_state<R>(f: impl FnOnce(&AppState) -> R) -> R {
     let state = STATE.lock().unwrap();

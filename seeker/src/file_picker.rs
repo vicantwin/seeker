@@ -1,5 +1,6 @@
 use ply_engine::prelude::*;
 use robius_file_picker::FileDialog;
+use wordsearch::Wordsearch;
 
 use crate::root::{button, element};
 use crate::state::{AppState, with_state_mut};
@@ -21,6 +22,10 @@ pub fn file_picker(ui: &mut Ui<AppState>) {
                         Ok(Some(file)) => {
                             println!("{file:?}");
                             with_state_mut(|state| {
+                                if let Some(path) = file.path() {
+                                    state.wordsearch = Some(Wordsearch::from_path(path).unwrap());
+                                }
+
                                 state.current_file = Some(file);
                             });
                         }

@@ -2,10 +2,12 @@ use crate::root::root;
 use crate::state::AppState;
 use ply_engine::prelude::*;
 
-mod file_picker;
-mod root;
 mod state;
 mod theme;
+
+mod file_picker;
+mod root;
+mod wordsearch;
 
 fn window_conf() -> macroquad::conf::Conf {
     macroquad::conf::Conf {

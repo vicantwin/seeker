@@ -1380,6 +1380,7 @@ dependencies = [
  "anyhow",
  "ply-engine",
  "robius-file-picker",
+ "wordsearch",
 ]
 
 [[package]]
